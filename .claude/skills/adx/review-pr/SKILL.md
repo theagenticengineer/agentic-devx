@@ -1,31 +1,29 @@
-Run a three-layer code review and post each layer's output as a PR comment with
-accepted/dismissed reasoning. After all layers pass, verify acceptance criteria.
-Hand off to human when complete.
+Run the adversarial review and the CI review script. Post each result as a PR
+comment. Verify acceptance criteria. Hand off to human when complete.
 
-## Layer 1 — Native Claude Code review
+## Layer 1: Adversarial review
 
-1. Run `/review` (built-in Claude Code code review).
-2. For each suggestion, either fix it or dismiss it with evidence:
-   - Actionable → fix, amend commit, push
-   - Dismissed → explain why with reference to authoritative source
-3. Post results as a PR comment via `gh pr comment`.
+When the skill `adversarial-review` is absent from `~/.claude/skills/`, stop and
+tell the user. Never skip Layer 1.
 
-## Layer 2 — PAL cross-model code review
+1. Run the skill `adversarial-review` on the head commit. Record kind:
+   `pull-request`.
+2. The author folds each finding that Fable and Opus both confirm (amend, push).
+   A finding that they still dispute goes to the owner in Central.
+3. Both reviewers confirm the new head. Record it with
+   `~/.claude/skills/adversarial-review/scripts/review-record write`.
+4. Post the record as a PR comment via `gh pr comment`. Print it with
+   `~/.claude/skills/adversarial-review/scripts/review-record show`.
 
-1. Get the full diff: `gh pr diff`
-2. Run PAL codereview: `mcp__pal__codereview` with the diff as input.
-3. For each suggestion, either fix it or dismiss it with evidence:
-   - Actionable → fix, amend commit, push
-   - Dismissed → explain why with reference to authoritative source
-4. Post results as a PR comment via `gh pr comment`.
-
-## Layer 3 — CI review script
+## Layer 2: CI review script
 
 1. Run: `mise run review` (calls `scripts/ci-review.sh`)
 2. For each suggestion, either fix it or dismiss it with evidence:
    - Actionable → fix, amend commit, push
    - Dismissed → explain why with reference to authoritative source
 3. Post results as a PR comment via `gh pr comment`.
+4. After an amend, go back to Layer 1, steps 3 and 4: a confirm round and a new
+   record.
 
 ## Acceptance criteria verification
 
@@ -35,5 +33,10 @@ Hand off to human when complete.
 
 ## Hand off
 
-Report PR is ready for human merge review once all three layers pass and all
-acceptance criteria are verified.
+Report PR is ready for human merge review once:
+
+- Fable and Opus approve the same head, and it is the head of the pull request:
+  `~/.claude/skills/adversarial-review/scripts/review-record check --kind pull-request <head SHA>`
+  passes
+- the CI review passes
+- all acceptance criteria are verified

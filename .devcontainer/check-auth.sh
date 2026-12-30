@@ -75,6 +75,19 @@ else
   echo ""
 fi
 
+# --- Review skill ---
+# link-claude-config.sh links it from the host on every container start.
+review_skill="${HOME}/.claude/skills/adversarial-review"
+if [[ -f "$review_skill/SKILL.md" ]] && [[ -x "$review_skill/scripts/review-record" ]]; then
+  echo "[ok] adversarial-review: skill found"
+else
+  ok=false
+  echo "[!!] adversarial-review: skill or its scripts/review-record missing"
+  echo "     Install it on your HOST: ~/.claude/skills/adversarial-review"
+  echo "     Then restart the container."
+  echo ""
+fi
+
 # --- PAL MCP Server ---
 mcp_json="${HOME}/.claude/.mcp.json"
 if [[ -f "$mcp_json" ]] && grep -q '"pal"' "$mcp_json" 2>/dev/null; then

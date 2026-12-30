@@ -88,11 +88,15 @@ SDLC skills use the `adx:` prefix. The full workflow:
 - Commit messages must match `type(#N): message` (>= 10 chars)
 - Branches must match `type/N-slug` pattern
 - PRs require CI to pass before merge
-- Three-layer code review: native `/review`, PAL cross-model, CI review script
+- Adversarial review before a human sees the pull request: skill
+  `adversarial-review` (Fable and Opus, Sonnet and Haiku checks), then the CI
+  review script
 
 ## DevContainer
 
 Open the **main repo root** in VS Code, not a worktree directory. The
 DevContainer provides: Claude Code, Graphite CLI, gh CLI, mise, and all hooks.
+It links the skill `adversarial-review` from the host. Install it on the host in
+`~/.claude/skills/`. The container start reports a missing one.
 
 Run `claude` to start. Use `claude!` for permissive mode.
