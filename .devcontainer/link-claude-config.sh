@@ -7,6 +7,7 @@
 #   - Auth persistence across rebuilds (credentials survive installer overwrites)
 #   - Bidirectional session sync (host <-> container /resume works)
 #   - Host MCP config available in container
+#   - Host review skill (adversarial-review) available in container
 #   - Installer isolation (claude install writes to container-local dir only)
 #
 # Runs via postStartCommand on every container start (including the first start
@@ -67,6 +68,21 @@ echo "link-claude-config: .mcp.json -> staging"
 # --- 4. User permission settings ---
 link_file "$CLAUDE_DIR/settings.local.json" "$STAGING/settings.local.json"
 echo "link-claude-config: settings.local.json -> staging"
+
+# --- 4b. Review skill ---
+# Layer 1 of /adx:review-pr runs the skill adversarial-review from the host. Only this one
+# folder is linked: every other skill in ~/.claude/skills/ stays as it is.
+# The host owns the skill, so a missing one is reported and never seeded.
+REVIEW_SKILL="skills/adversarial-review"
+if [[ -d "$STAGING/$REVIEW_SKILL" ]]; then
+  # -ef: both paths may already reach the same folder, for example when the whole
+  # skills/ folder is a link. link_file would then delete the host copy.
+  [[ "$CLAUDE_DIR/$REVIEW_SKILL" -ef "$STAGING/$REVIEW_SKILL" ]] ||
+    link_file "$CLAUDE_DIR/$REVIEW_SKILL" "$STAGING/$REVIEW_SKILL"
+  echo "link-claude-config: $REVIEW_SKILL -> staging"
+else
+  echo "link-claude-config: $REVIEW_SKILL not found on the host, no link"
+fi
 
 # --- 5. Session project directories ---
 # Claude Code discovers sessions by scanning ~/.claude/projects/ directories
